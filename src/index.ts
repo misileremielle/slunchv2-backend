@@ -14,6 +14,7 @@ import { sendFcm } from './libraries/fcm';
 import { precachePopularSchools } from './services/meal-precache';
 import { cleanupOldAccessRecords } from './services/access-tracker';
 import logger, { compressOldLogs } from './libraries/logger';
+import { clientIpKeyGenerator } from './utils/client-ip';
 import cron from '@elysiajs/cron';
 
 import { SUS_VIDEOS, API_CONFIG } from './constants';
@@ -81,6 +82,7 @@ export const app = new Elysia()
       }),
       max: API_CONFIG.RATE_LIMIT.MAX_REQUESTS,
       duration: API_CONFIG.RATE_LIMIT.DURATION_MS,
+      generator: clientIpKeyGenerator,
     })
   )
 
