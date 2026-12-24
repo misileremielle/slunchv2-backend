@@ -132,7 +132,7 @@ export async function precachePopularSchools(): Promise<void> {
   // Also check FCM subscriptions for active users
   try {
     const fcmCollection = db.openDB({ name: DB_COLLECTIONS.FCM });
-    const fcmEntries = fcmCollection.getRange().asArray;
+    const fcmEntries = await fcmCollection.getRange().asArray;
 
     for (const entry of fcmEntries.slice(0, 100)) {
       // Limit to 100 to avoid overload

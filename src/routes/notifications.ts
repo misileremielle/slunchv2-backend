@@ -18,7 +18,8 @@ const app = new Elysia({ prefix: '/notifications', tags: ['공지'] })
   .get(
     '/',
     async () => {
-      const notifications: Notification[] = await collection.getMany(collection.getKeys().asArray);
+      const keys = (await collection.getKeys().asArray).filter((key): key is string => key !== null);
+      const notifications = (await collection.getMany(keys)).filter((notification): notification is Notification => notification !== undefined);
       notifications.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       return notifications;
     },

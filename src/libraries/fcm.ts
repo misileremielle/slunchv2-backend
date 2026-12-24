@@ -43,6 +43,7 @@ export const sendFcm = cron({
 
 async function sendMealNotifications(currentTime: string, today: string) {
   for (const v of mealCollection.getKeys()) {
+    if (v === null) continue;
     const subscription = mealCollection.get(v.toString()) as MealSubscription;
     const { token, time, schoolCode, regionCode } = subscription;
 
@@ -76,6 +77,7 @@ async function sendKeywordNotifications(today: string) {
 
   // Get all keyword subscriptions
   for (const v of keywordCollection.getKeys()) {
+    if (v === null) continue;
     const subscription = keywordCollection.get(v.toString()) as KeywordSubscription;
     const { token, keywords, time, schoolCode, regionCode } = subscription;
 
@@ -129,6 +131,7 @@ async function sendTimetableNotifications(currentTime: string) {
   // dayOfWeek is now 1-5 (Monday to Friday), which matches Comcigan's Weekday type
 
   for (const v of timetableCollection.getKeys()) {
+    if (v === null) continue;
     const subscription = timetableCollection.get(v.toString()) as TimetableSubscription;
     const { token, time, schoolCode, grade, class: classNum } = subscription;
 

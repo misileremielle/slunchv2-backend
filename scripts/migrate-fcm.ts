@@ -34,6 +34,7 @@ async function migrate() {
 
   // Migrate each subscription
   for (const key of keys) {
+    if (key === null) continue;
     const token = key.toString();
 
     try {
@@ -98,6 +99,7 @@ async function migrate() {
     console.log('\n📋 마이그레이션된 데이터 샘플 (최대 3개):');
     let sampleCount = 0;
     for (const key of mealCollection.getKeys()) {
+      if (key === null) continue;
       if (sampleCount >= 3) break;
       const subscription = mealCollection.get(key.toString()) as MealSubscription;
       console.log(`  - Token: ${subscription.token.substring(0, 20)}...`);
