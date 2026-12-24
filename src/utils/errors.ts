@@ -44,7 +44,7 @@ export function handleNeisError(error: Error): never {
 export function handleComciganError(error: Error): never {
   const message = error.message;
 
-  if (message === "undefined is not an object (evaluating 'teachers.length')") {
+  if (message === "undefined is not an object (evaluating 'teachers.length')" || message === 'comcigan: timetable fields not found') {
     throwNotFound(ERROR_MESSAGES.SCHOOL_NOT_FOUND);
   } else if (message === "undefined is not an object (evaluating 'raw[grade - 1][cls - 1][day - 1]')") {
     throwNotFound(ERROR_MESSAGES.TIMETABLE_NOT_FOUND);

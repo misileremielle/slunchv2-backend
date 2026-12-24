@@ -4,6 +4,7 @@ const BASE_URL = 'http://comci.net:4082';
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
 /** The bootstrap page rotates its token, routes, keys and field names; re-read it at least this often. */
 const SESSION_TTL_MS = 10 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 15_000;
 
 export enum Weekday {
   Monday = 1,
@@ -143,7 +144,8 @@ export default class Comcigan {
       const end = text.lastIndexOf('}');
       if (end < 0) throw new Error('comcigan: unexpected timetable response');
       const data = JSON.parse(text.slice(0, end + 1)) as ParsedResponse;
-      if (!Array.isArray(data[session.fields.daily])) throw new Error('comcigan: timetable fields not found');
+      const fields = [session.fields.daily, session.fields.original, session.fields.teachers, session.fields.subjects];
+      if (fields.some((field) => !Array.isArray(data[field]))) throw new Error('comcigan: timetable fields not found');
       return { data, session };
     });
 
@@ -174,7 +176,7 @@ export default class Comcigan {
 // ---------- bootstrap page ----------
 
 async function loadSession(): Promise<Session> {
-  const response = await fetch(new URL('/st', BASE_URL), { headers: { 'User-Agent': USER_AGENT } });
+  const response = await fetch(new URL('/st', BASE_URL), { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (!response.ok) throw new Error(`comcigan: bootstrap page returned ${response.status}`);
   const html = new TextDecoder('euc-kr').decode(await response.arrayBuffer());
   const cookie = (response.headers.get('set-cookie') ?? '').split(';')[0];
@@ -287,6 +289,7 @@ async function post(session: Session, body: string): Promise<string> {
       ...(session.cookie ? { Cookie: session.cookie } : {}),
     },
     body,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`comcigan: request returned ${response.status}`);
   return decryptPayload(await response.text(), session.aesKey);
